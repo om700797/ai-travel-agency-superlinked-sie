@@ -1,0 +1,524 @@
+openapi: 3.1.0
+info:
+  title: ML AI Travel — integration API
+  version: 1.0.0
+  description: |
+    Server-side integration surface for the travel site: flight supplier sandbox,
+    UPI sandbox intents and the two signed webhook receivers.
+
+    Rules that hold for every operation here:
+
+    - Nothing is ever charged and nothing is ever booked. `bookable` is `false`
+      on every payload, and the site keeps sending people to airline, airport and
+      payment-provider official sites.
+    - Credentials come from the environment (`FLIGHT_SUPPLIER_API_KEY`,
+      `UPI_SANDBOX_KEY`, webhook secrets). They never appear in a response.
+    - Without credentials an operation answers `503 not_configured`; it never
+      falls back to invented inventory or a made-up fare.
+    - Errors use one shape, `{ "error": { "code", "message", "details"? } }`,
+      with the HTTP status shown per code below.
+    - Unsafe POSTs accept `Idempotency-Key` (8–200 chars of A–Z a–z 0–9 : _ - .).
+      The same key with the same body replays the first response; the same key
+      with a different body is `409 idempotency_conflict`.
+    - Webhooks are signed `X-Signature: t=<unix>,v1=<hex hmac-sha256(secret, t + "." + rawBody)>`,
+      must arrive inside a 300 s window, and are de-duplicated by `event.id`.
+
+    Compatibility: additive fields may appear in any minor release. Existing
+    fields, status codes and error codes are not renamed in place; a breaking
+    change requires a new path prefix.
+servers:
+  - url: /
+tags:
+  - name: integrations
+  - name: webhooks
+  - name: sie
+paths:
+  /api/sie/health:
+    get:
+      tags: [sie]
+      operationId: sieHealth
+      summary: Live proof that Superlinked SIE extract and score are reachable
+      description: |
+        Makes one tiny real extract call and one tiny real score call. Returns
+        the model ids and per-call latency. With no `SIE_API_KEY` it answers
+        `503` with `configured:false` and makes no call.
+      responses:
+        "200":
+          description: Both calls succeeded
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [configured, extractOk, scoreOk, models]
+                properties:
+                  configured: { type: boolean }
+                  extractOk: { type: boolean }
+                  scoreOk: { type: boolean }
+                  models:
+                    type: object
+                    properties:
+                      extract: { type: string }
+                      rerank: { type: string }
+                  extract:
+                    type: object
+                    properties:
+                      model: { type: string }
+                      entities: { type: integer }
+                      latencyMs: { type: integer }
+                  score:
+                    type: object
+                    properties:
+                      model: { type: string }
+                      items: { type: integer }
+                      topScore: { type: number, nullable: true }
+                      latencyMs: { type: integer }
+                  totalLatencyMs: { type: integer }
+        "502":
+          description: SIE was reached but a call failed; per-stage errors are returned
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [configured, extractOk, scoreOk, models, errors]
+                properties:
+                  configured: { type: boolean }
+                  extractOk: { type: boolean }
+                  scoreOk: { type: boolean }
+                  models:
+                    type: object
+                    properties:
+                      extract: { type: string }
+                      rerank: { type: string }
+                  timeoutMs: { type: integer }
+                  errors:
+                    type: object
+                    additionalProperties: { type: string }
+                  totalLatencyMs: { type: integer }
+                  checkedAt: { type: string, format: date-time }
+        "503":
+          description: SIE_API_KEY is not set on this server; no call was made
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [configured, extractOk, scoreOk, models, error, checkedAt]
+                properties:
+                  configured: { type: boolean, const: false }
+                  extractOk: { type: boolean, const: false }
+                  scoreOk: { type: boolean, const: false }
+                  models:
+                    type: object
+                    properties:
+                      extract: { type: string }
+                      rerank: { type: string }
+                  timeoutMs: { type: integer }
+                  error: { $ref: "#/components/schemas/ErrorDetail" }
+                  checkedAt: { type: string, format: date-time }
+  /api/sie/trip:
+    post:
+      tags: [sie]
+      operationId: sieTrip
+      summary: Extract typed trip fields and rerank the real destination catalogue
+      description: |
+        Two live SIE calls: GLiNER extract over a Hindi / Hinglish / English
+        sentence, then Qwen3 rerank over the site's own destinations. Fields have
+        a score and a source (`sie` or `rule`); `confident:false` means no match
+        passed the threshold.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, maxLength: 700 }
+      responses:
+        "200":
+          description: Trip card, ranked matches, model ids and latency
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tripCard, matches, confident, models, latency]
+                properties:
+                  text: { type: string }
+                  tripCard: { type: object }
+                  entities: { type: array, items: { type: object } }
+                  matches:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name: { type: string }
+                        href: { type: string }
+                        score: { type: number }
+                        rank: { type: integer }
+                  confident: { type: boolean }
+                  threshold: { type: number }
+                  models: { type: object }
+                  latency: { type: object }
+        "400":
+          description: Body is not JSON (`invalid_json`), `text` is missing, or it is over 700 characters (`bad_request`)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          $ref: "#/components/responses/RateLimited"
+        "502":
+          $ref: "#/components/responses/ProviderError"
+        "503":
+          $ref: "#/components/responses/NotConfigured"
+  /api/integrations/status:
+    get:
+      tags: [integrations]
+      operationId: getIntegrationStatus
+      summary: Which providers are configured on this server
+      description: Booleans and modes only. Reveals no key, host or secret fragment.
+      responses:
+        "200":
+          description: Current configuration state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/IntegrationStatus" }
+  /api/integrations/flights/search:
+    post:
+      tags: [integrations]
+      operationId: searchFlights
+      summary: Sandbox flight search against the configured supplier
+      description: |
+        Read-only. Retried in the adapter on 429/5xx with backoff; the caller can
+        retry freely. Offers are stamped `sandbox`/`bookable:false` unless the
+        server runs in live mode, and every offer carries an exact minor-unit
+        price — the adapter drops rows with no amount rather than guessing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FlightSearchRequest" }
+      responses:
+        "200":
+          description: Normalised offers (possibly none)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FlightSearchResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "502": { $ref: "#/components/responses/ProviderError" }
+        "503": { $ref: "#/components/responses/NotConfigured" }
+  /api/integrations/upi/intents:
+    post:
+      tags: [integrations]
+      operationId: createUpiIntent
+      summary: Create a UPI sandbox collect intent
+      description: |
+        Requires `Idempotency-Key`. Amounts are integer paise; a rupee float is
+        rejected. Sandbox only — this build has no live payment path.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpiIntentRequest" }
+      responses:
+        "201":
+          description: Intent created
+          headers:
+            Idempotency-Key: { $ref: "#/components/headers/IdempotencyKey" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UpiIntentResponse" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+        "502": { $ref: "#/components/responses/ProviderError" }
+        "503": { $ref: "#/components/responses/NotConfigured" }
+  /api/webhooks/flights:
+    post:
+      tags: [webhooks]
+      operationId: flightsWebhook
+      summary: Signed supplier webhook
+      description: Signature and timestamp are checked before the body is parsed. Repeat `event.id` values are acknowledged once.
+      parameters:
+        - $ref: "#/components/parameters/Signature"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebhookEnvelope" }
+      responses:
+        "200":
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebhookReceipt" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/SignatureInvalid" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+  /api/webhooks/upi:
+    post:
+      tags: [webhooks]
+      operationId: upiWebhook
+      summary: Signed UPI sandbox webhook
+      description: Same verification as the supplier webhook, plus `data.intentId` and an `intent.*` type allowlist.
+      parameters:
+        - $ref: "#/components/parameters/Signature"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WebhookEnvelope" }
+      responses:
+        "200":
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WebhookReceipt" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/SignatureInvalid" }
+        "413": { $ref: "#/components/responses/PayloadTooLarge" }
+        "422": { $ref: "#/components/responses/ValidationFailed" }
+components:
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 8, maxLength: 200, pattern: "^[A-Za-z0-9:_\\-.]+$" }
+      example: upi-intent-2026-12-02-0001
+    Signature:
+      name: X-Signature
+      in: header
+      required: true
+      schema: { type: string }
+      example: "t=1796209534,v1=6f1c0a8e5b7d4c2a9e3f1b0d8c7a6e5f4d3c2b1a0f9e8d7c6b5a4f3e2d1c0b9a"
+  headers:
+    IdempotencyKey:
+      schema: { type: string }
+      description: Echo of the key that created this intent.
+  schemas:
+    IntegrationStatus:
+      type: object
+      required: [flights, upi, payments, checkedAt]
+      properties:
+        flights:
+          type: object
+          required: [configured, mode]
+          properties:
+            configured: { type: boolean }
+            mode: { type: string, enum: [sandbox, live] }
+        upi:
+          type: object
+          required: [configured, mode]
+          properties:
+            configured: { type: boolean }
+            mode: { type: string, enum: [sandbox] }
+        payments:
+          type: object
+          required: [live, note]
+          properties:
+            live: { type: boolean, const: false }
+            note: { type: string }
+        checkedAt: { type: string, format: date-time }
+    FlightSearchRequest:
+      type: object
+      additionalProperties: false
+      required: [origin, destination, departureDate, adults, cabin]
+      properties:
+        origin: { type: string, pattern: "^[A-Za-z]{3}$", example: DEL }
+        destination: { type: string, pattern: "^[A-Za-z]{3}$", example: DXB }
+        departureDate: { type: string, format: date, example: "2026-12-20" }
+        returnDate: { type: string, format: date }
+        adults: { type: integer, minimum: 1, maximum: 9 }
+        children: { type: integer, minimum: 0, maximum: 8 }
+        cabin: { type: string, enum: [economy, premium, business, first] }
+    FlightSearchResponse:
+      type: object
+      required: [mode, configured, bookable, offers, checkedAt]
+      properties:
+        mode: { type: string, enum: [sandbox, live] }
+        configured: { type: boolean }
+        bookable: { type: boolean, const: false }
+        offers:
+          type: array
+          items: { $ref: "#/components/schemas/SupplierOffer" }
+        checkedAt: { type: string, format: date-time }
+    SupplierOffer:
+      type: object
+      required: [offerId, supplier, origin, destination, departureAt, arrivalAt, fare, sandbox, bookable]
+      properties:
+        offerId: { type: string }
+        supplier: { type: string }
+        airlineCode: { type: string }
+        flightNumber: { type: string }
+        origin: { type: string }
+        destination: { type: string }
+        departureAt: { type: string, format: date-time }
+        arrivalAt: { type: string, format: date-time }
+        cabin: { type: string, enum: [economy, premium, business, first] }
+        fare:
+          type: object
+          nullable: true
+          required: [amountMinor, currency]
+          properties:
+            amountMinor: { type: integer, minimum: 1 }
+            currency: { type: string, pattern: "^[A-Z]{3}$" }
+        sandbox: { type: boolean }
+        bookable: { type: boolean, const: false }
+    UpiIntentRequest:
+      type: object
+      additionalProperties: false
+      required: [amountMinor, currency, reference]
+      properties:
+        amountMinor: { type: integer, minimum: 1, maximum: 10000000, example: 149900 }
+        currency: { type: string, const: INR }
+        reference: { type: string, pattern: "^[A-Za-z0-9:_\\-.]{4,64}$" }
+        note: { type: string, maxLength: 120 }
+    UpiIntentResponse:
+      type: object
+      required: [intent, bookable, sandbox]
+      properties:
+        intent:
+          type: object
+          required: [intentId, status, amountMinor, currency, reference, payeeVpa, sandbox, createdAt]
+          properties:
+            intentId: { type: string }
+            status: { type: string, enum: [created, pending, paid, failed, expired] }
+            amountMinor: { type: integer, minimum: 1 }
+            currency: { type: string, const: INR }
+            reference: { type: string }
+            payeeVpa: { type: string }
+            sandbox: { type: boolean, const: true }
+            createdAt: { type: string, format: date-time }
+        bookable: { type: boolean, const: false }
+        sandbox: { type: boolean, const: true }
+    WebhookEnvelope:
+      type: object
+      required: [id, type, data]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 200 }
+        type: { type: string, example: intent.paid }
+        data: { type: object, additionalProperties: true }
+    WebhookReceipt:
+      type: object
+      required: [received, eventId, type, processedAt]
+      properties:
+        received: { type: boolean, const: true }
+        eventId: { type: string }
+        intentId: { type: string }
+        type: { type: string }
+        sandbox: { type: boolean }
+        processedAt: { type: string, format: date-time }
+    ErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - bad_request
+            - invalid_json
+            - validation_failed
+            - rate_limited
+            - idempotency_key_required
+            - idempotency_conflict
+            - idempotency_in_progress
+            - not_configured
+            - provider_unavailable
+            - provider_error
+            - sie_error
+            - signature_invalid
+            - timestamp_invalid
+            - payload_too_large
+        message: { type: string }
+        details:
+          type: object
+          additionalProperties: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { $ref: "#/components/schemas/ErrorDetail" }
+  responses:
+    BadRequest:
+      description: Body was not JSON, or a field was missing
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ValidationFailed:
+      description: Field-level validation errors in `error.details`
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Conflict:
+      description: Idempotency key reused with another body, or still in flight
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotConfigured:
+      description: Provider credentials are not present on this server
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ProviderError:
+      description: Upstream rejected the request
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    SignatureInvalid:
+      description: Signature missing or wrong
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    PayloadTooLarge:
+      description: Body over 256 KiB
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    RateLimited:
+      description: Per-visitor per-minute limit reached; retry after the `Retry-After` seconds
+      headers:
+        Retry-After:
+          description: Seconds to wait before the next request
+          schema: { type: integer, minimum: 1 }
+        Cache-Control:
+          schema: { type: string, example: no-store }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+# Working examples, one per operation. Against a server with no provider
+# credentials these answer 503 not_configured / 401 signature_invalid, which is
+# the correct, documented reply.
+x-curl-examples:
+  sieHealth: |
+    curl -s http://localhost:3000/api/sie/health
+  sieTrip: |
+    curl -s -X POST http://localhost:3000/api/sie/trip \
+      -H 'content-type: application/json' \
+      -d '{"text":"mujhe december me 5 din ke liye Jaipur jana hai, 4 log, budget 50000"}'
+  getIntegrationStatus: |
+    curl -s http://localhost:3000/api/integrations/status
+  searchFlights: |
+    curl -s -X POST http://localhost:3000/api/integrations/flights/search \
+      -H 'content-type: application/json' \
+      -d '{"origin":"DEL","destination":"DXB","departureDate":"2026-12-20","adults":1,"cabin":"economy"}'
+  createUpiIntent: |
+    curl -s -X POST http://localhost:3000/api/integrations/upi/intents \
+      -H 'content-type: application/json' \
+      -H 'idempotency-key: upi-intent-2026-12-02-0001' \
+      -d '{"amountMinor":149900,"currency":"INR","reference":"trip-agra-0001"}'
+  flightsWebhook: |
+    BODY='{"id":"evt_9001","type":"offer.expired","data":{"offerId":"ofr_1"}}'
+    TS=$(date +%s)
+    SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$FLIGHT_WEBHOOK_SECRET" -hex | sed 's/^.* //')
+    curl -s -X POST http://localhost:3000/api/webhooks/flights \
+      -H 'content-type: application/json' -H "x-signature: t=$TS,v1=$SIG" -d "$BODY"
+  upiWebhook: |
+    BODY='{"id":"evt_7001","type":"intent.paid","data":{"intentId":"int_123"}}'
+    TS=$(date +%s)
+    SIG=$(printf '%s.%s' "$TS" "$BODY" | openssl dgst -sha256 -hmac "$UPI_WEBHOOK_SECRET" -hex | sed 's/^.* //')
+    curl -s -X POST http://localhost:3000/api/webhooks/upi \
+      -H 'content-type: application/json' -H "x-signature: t=$TS,v1=$SIG" -d "$BODY"

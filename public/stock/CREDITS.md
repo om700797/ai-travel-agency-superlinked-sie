@@ -1,0 +1,45 @@
+# Image credits
+
+All photographs are used under the licence shown below. Images are stored in this folder and served locally, at up to 3840 px wide originals. This file mirrors `src/data/imageCredits.ts`, which is what the /credits page renders — update both together.
+
+- airport-business.jpg: "Business travel — Delhi T3" by Biswarup Ganguly, CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Terminal_3_Interior_-_Indira_Gandhi_International_Airport_-_New_Delhi_2016-08-08_9230.JPG
+- andaman-beach.jpg: "Andaman — Radhanagar beach" by Vyacheslav Argenberg, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Havelock_Island,_Radhanagar_Beach,_Andaman_Islands.jpg
+- badrinath-temple.jpg: "Badrinath — the temple facade" by Neilsatyam, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Badrinath_Temple_(front_view).JPG
+- bali-temple.jpg: "Bali — Tanah Lot" by CEphoto, Uwe Aranas, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Tanah-Lot_Bali_Indonesia_Pura-Tanah-Lot-02.jpg
+- bangkok-temple.jpg: "Thailand — Wat Arun" by Chainwit., CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Sunset_at_Wat_Arun,_Bangkok_(2026)_-_IMG_02.jpg
+- bhutan-tiger.jpg: "Bhutan — Paro Taktsang, Tiger's Nest" by Gerd Eichmann, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Bhutan-Paro-136-Taktshang-Tigernest-gje.jpg
+- dal-lake.jpg: "Srinagar — Dal Lake and the Pir Panjal" by Suhail Skindar Sofi, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Dal_Lake_Hazratbal_Srinagar.jpg
+- dubai-marina.jpg: "Dubai — Marina towers at night" by Gfilip, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Dubai_Marina_Towers_by_night.jpg
+- dubai-skyline.jpg: "Dubai — Burj Khalifa skyline" by imran shahabuddin, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg
+- ellora-caves.jpg: "Ellora — the Kailasa temple" by Shishirdasika, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Kailasa_Ellora.jpg
+- family-trip.jpg: "Family holidays — tourists at the Shore Temple, Mahabalipuram" by Dhuriakartik, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:The_Indian_Tourists_01.jpg
+- friends-travel.jpg: "Group treks — Tribeni trail, Nepal" by Dipak Nishchal, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Tribeni_Trek.jpg
+- ganga-rafting.jpg: "Rishikesh — Ganges rafting" by Amna Maurya, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Rafting_in_Rishikesh.jpg
+- gangotri-dham.jpg: "Chardham — Gangotri temple" by Arupamdas, CC BY-SA 4.0 — https://commons.wikimedia.org/?curid=36488662
+- goa-beach.jpg: "Goa — Mandrem beach" by Vyacheslav Argenberg, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Mandrem_Beach_at_sunset,_Coastal_guard,_Mandrem,_Goa,_India.jpg
+- golden-temple.jpg: "Amritsar — Golden Temple at night" by Harvinder Chandigarh, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Golden_Temple_,night.view.jpg
+- hero-himalaya.jpg: "Leh-Ladakh — Pangong Tso" by KennyOMG, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Pangong_Tso_2.jpg
+- honeymoon-bali.jpg: "Honeymoon — Uluwatu temple at sunset, Bali" by CEphoto, Uwe Aranas, CC BY-SA 3.0 — https://commons.wikimedia.org/wiki/File:Kuta_Bali_Indonesia_Pura-Luhur-Uluwatu-04.jpg
+- indian-thali.jpg: "Food — Indian thali" by Johan Bichel Lindegaard, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:%279%27_A_Thali,_meal_served_in_India.jpg
+- japan-fuji.jpg: "Japan — Mount Fuji" by bruchez (Flickr), CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Chuurei-tou_Fujiyoshida_33415029934_8bdb607294_o.jpg
+- group-tour-delhi.jpg: "Be Local at Old Delhi" by Richag17, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Be_Local_at_Old_Delhi_.jpg
+- kedarnath-mandir.jpg: "Chardham — Kedarnath" by Shivam Kumar, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Kedarnath_Temple_in_Rainy_season.jpg
+- kerala-backwaters.jpg: "Kerala — backwater canal near Champakulam" by Ingo Mehling, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Kerala_Backwaters_-_Canal_near_Chamabakulam.jpg
+- kerala-houseboat.jpg: "Kerala — Alleppey houseboat" by Paul Arps, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:Houseboat_on_Alleppey_backwaters_(Kerala,_India_2023)_(52703799667).jpg
+- kheerganga.jpg: "Parvati Valley — the Kheerganga meadow" by Slopetrotter, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Kheerganga.JPG
+- kuala-lumpur.jpg: "Malaysia — Petronas Towers" by James Kerwin, CC BY 2.0 — https://commons.wikimedia.org/wiki/File:The_Twins_SE_Asia_2019_(49171985716).jpg
+- kullu-valley.jpg: "Kullu — the Beas valley" by Biswarup Ganguly (derivative: UnpetitproleX), CC BY 3.0 — https://commons.wikimedia.org/wiki/File:Beas_Valley_-_Palchan_-_Kullu_2014-05-10_(edit).jpg
+- maldives-villa.jpg: "Maldives — Kihavah atoll" by Matheenfaiz, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Anantara_Kihavah_-_Aerial_Hero_Shot_2024.jpg
+- manali-valley.jpg: "Himachal — Leh-Manali road" by Vyacheslav Argenberg, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Leh-Manali_Road,_Himachal_Pradesh,_India.jpg
+- manali-view.jpg: "Manali — mountain valley" by Tanya Shukla, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Mountain_valleys_in_Manali,_Himachal_Pradesh,_India_(2015).jpg
+- nepal-everest.jpg: "Nepal — Everest" by Vyacheslav Argenberg, CC BY 4.0 — https://commons.wikimedia.org/wiki/File:Everest,_Himalayas.jpg
+- rajasthan-fort.jpg: "Jaipur — Hawa Mahal" by Chainwit., CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Hawa_Mahal_east_facade_(14-07-2022).jpg
+- shimla-train.jpg: "Shimla — Kalka–Shimla toy train on the hill line" by Spiritxsiddhant, CC0 — https://commons.wikimedia.org/wiki/File:Kalka_Shimla_Toy_Train.jpg
+- singapore-bay.jpg: "Singapore — Marina Bay" by Basile Morin, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:ArtScience_Museum,_Marina_Bay_Sands,_Singapore.jpg
+- spiti-valley.jpg: "Spiti — Key Monastery" by Prasad Gaude, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Key_Monastery_-_Spiti_-Himachal_Pradesh_MG_6796.jpg
+- students-group.jpg: "Student treks — Triund trail" by Kiran Jonnalagadda, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Triund_trek_route_(8679784957).jpg
+- swiss-alps.jpg: "Switzerland — Matterhorn" by Roy Egloff, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:CH.VS.Zermatt_2021-10-17_Matterhorn_8726.jpg
+- taj-mahal.jpg: "Agra — Taj Mahal" by Yann (edited by King of Hearts), CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India_edit2.jpg
+- vaishno-devi.jpg: "Katra — gateway to the Vaishno Devi shrine" by Lpp3535, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Mata_Vaishno_Devi_Mandir,_Katra.jpg
+- varanasi-ghats.jpg: "Varanasi — boats on the Ganges" by Schwiki, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Boats_at_sunrise_Ganges_River_Varanasi_Uttar_Pradesh_Schwiki.jpg
+- vietnam-lanterns.jpg: "Vietnam — Hoi An lanterns" by Mig Gilbert, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Lanterns_in_Hoi_An_(40542858941).jpg

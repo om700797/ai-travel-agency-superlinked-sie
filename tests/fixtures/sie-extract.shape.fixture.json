@@ -1,0 +1,16 @@
+{
+  "_note": "TEST FIXTURE ONLY. This is the response shape of SIEClient.extract() as declared by @superlinked/sie-sdk 0.11.6 (ExtractResult). It is not a live capture and no runtime code reads this file.",
+  "_request": {
+    "model": "urchade/gliner_multi-v2.1",
+    "text": "mujhe december me 5 din ke liye Jaipur jana hai, 4 log, budget 50000",
+    "labels": ["destination", "origin", "travel_month", "trip_days", "traveler_count", "budget", "interest"]
+  },
+  "model": "urchade/gliner_multi-v2.1",
+  "entities": [
+    { "text": "Jaipur", "label": "destination", "score": 0.94, "start": 29, "end": 35 },
+    { "text": "december", "label": "travel_month", "score": 0.88, "start": 9, "end": 17 },
+    { "text": "5 din", "label": "trip_days", "score": 0.81, "start": 21, "end": 26 },
+    { "text": "4 log", "label": "traveler_count", "score": 0.79, "start": 46, "end": 51 },
+    { "text": "50000", "label": "budget", "score": 0.86, "start": 60, "end": 65 }
+  ]
+}

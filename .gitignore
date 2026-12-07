@@ -1,0 +1,20 @@
+node_modules
+.next
+out
+.data
+*.log
+.env*
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Local tooling, QA and agent artifacts — never published
+/.mlai/
+/qa/
+/qa-tmp/
+/reports/
+/coverage/
+/test-results/
+/playwright-report/
+/*.png
+/*.jpg

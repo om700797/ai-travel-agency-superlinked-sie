@@ -1,0 +1,64 @@
+# Keep the deploy upload under Vercel's 60 MB deployable-file limit.
+# Nothing listed here is deleted from the repo; it just never leaves this machine.
+
+# Build output and dependencies (rebuilt on Vercel)
+node_modules/
+.next/
+out/
+.data/
+*.tsbuildinfo
+next-env.d.ts
+
+# Agent/harness state and local QA scratch
+.mlai/
+qa/
+qa-tmp/
+coverage/
+test-results/
+playwright-report/
+*.log
+
+# Secrets must never be uploaded
+.env
+.env.*
+
+# Unserved photo originals: no src/ or script file references these paths
+# (site cards use /stock-v3/, /stock-v4/ and /wonders/ only)
+public/stock/
+public/stock-v2/
+
+# Wonder photos kept in the repo but no longer rendered
+public/wonders/taj-mahal.jpg
+
+# Replaced /stock-v3/ photos: the AI /stock-v4/ set took their place, they are in
+# REPLACED_PHOTOS so /credits no longer lists them, and no page uses them as a src
+# (only heroAspect.ts keeps their measured ratio). 12.5 MB, kept on disk.
+public/stock-v3/andaman-beach.jpg
+public/stock-v3/badrinath-temple.jpg
+public/stock-v3/bali-temple.jpg
+public/stock-v3/bangkok-temple.jpg
+public/stock-v3/dal-lake.jpg
+public/stock-v3/dubai-marina.jpg
+public/stock-v3/dubai-skyline.jpg
+public/stock-v3/ellora-caves.jpg
+public/stock-v3/ganga-rafting.jpg
+public/stock-v3/gangotri-dham.jpg
+public/stock-v3/goa-beach.jpg
+public/stock-v3/kerala-houseboat.jpg
+public/stock-v3/kheerganga.jpg
+public/stock-v3/kuala-lumpur.jpg
+public/stock-v3/kullu-valley.jpg
+public/stock-v3/manali-view.jpg
+public/stock-v3/rajasthan-fort.jpg
+public/stock-v3/shimla-train.jpg
+public/stock-v3/singapore-bay.jpg
+public/stock-v3/spiti-valley.jpg
+public/stock-v3/taj-front-capture2805.jpg
+public/stock-v3/taj-mahal.jpg
+public/stock-v3/vaishno-devi.jpg
+public/stock-v3/credits.json
+
+# Docs and one-off tooling, not needed to build or run the site
+PLAN.md
+top-100-*.md
+evals/

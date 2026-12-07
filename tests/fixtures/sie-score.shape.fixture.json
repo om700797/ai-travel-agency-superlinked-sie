@@ -1,0 +1,15 @@
+{
+  "_note": "TEST FIXTURE ONLY. This is the response shape of SIEClient.score() as declared by @superlinked/sie-sdk 0.11.6 (ScoreResult). It is not a live capture and no runtime code reads this file.",
+  "_request": {
+    "model": "Qwen/Qwen3-Reranker-4B",
+    "text": "Taj Mahal Agra",
+    "items": ["agra", "jaipur", "varanasi"],
+    "instruction": "Given a traveller's trip request, rank the travel destinations on this site that best match the place, month, trip length and interests asked for."
+  },
+  "model": "Qwen/Qwen3-Reranker-4B",
+  "scores": [
+    { "itemId": "agra", "score": 0.93, "rank": 0 },
+    { "itemId": "jaipur", "score": 0.41, "rank": 1 },
+    { "itemId": "varanasi", "score": 0.12, "rank": 2 }
+  ]
+}
